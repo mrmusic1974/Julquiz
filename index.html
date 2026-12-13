@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julmusikquizet 🎄</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#fdf6ec,#fdecec 55%,#eaf5ee);color:#2b2b2b;min-height:100vh}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .snow span{position:absolute;top:-10px;color:#fff;text-shadow:0 0 4px #c9d6e8;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh)}}
+  header{text-align:center;padding:22px 16px 4px}
+  h1{margin:0;font-size:clamp(28px,5vw,44px);color:#8f1d22;cursor:pointer;display:inline-block}
+  .sub{color:#3d6b4f;font-weight:600;margin-top:4px}
+  main{max-width:860px;margin:0 auto;padding:18px 16px 48px;position:relative}
+  .card{background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(90,30,30,.12);padding:28px;border-top:8px solid #1e6b45}
+  .meta{display:flex;justify-content:space-between;font-weight:700;color:#8f1d22;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+  .bar{height:12px;background:#f0e2d0;border-radius:99px;overflow:hidden;margin-bottom:20px}
+  .bar div{height:100%;background:linear-gradient(90deg,#1e6b45,#c9a227,#b3272d);width:0;transition:width .4s}
+  .q{font-size:clamp(22px,3.6vw,32px);font-weight:800;line-height:1.25;margin:6px 0 20px}
+  .opts{display:grid;gap:12px}
+  .opt{text-align:left;font-size:clamp(18px,2.6vw,23px);font-weight:650;padding:16px 18px;border-radius:14px;border:3px solid #e3d5c3;background:#fffaf2;cursor:pointer}
+  .opt:hover{border-color:#c9a227;background:#fff3d6}
+  .opt .letter{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:#1e6b45;color:#fff;margin-right:12px;font-weight:800}
+  .opt.right{border-color:#1e6b45;background:#e2f4e8}
+  .opt.wrong{border-color:#b3272d;background:#fde3e3}
+  .opt:disabled{cursor:default;opacity:.92}
+  .play{font-size:20px;font-weight:800;padding:14px 26px;border:none;border-radius:99px;background:#b3272d;color:#fff;cursor:pointer;margin-bottom:20px;box-shadow:0 4px 14px rgba(179,39,45,.35)}
+  .play:hover{background:#8f1d22}
+  .fact{display:none;margin-top:20px;background:#fff8e6;border-left:6px solid #c9a227;border-radius:10px;padding:16px 18px;font-size:19px;line-height:1.45}
+  .verdict{font-size:24px;font-weight:850;margin-bottom:6px}
+  .next,.big{display:none;margin-top:22px;font-size:21px;font-weight:800;padding:15px 32px;border:none;border-radius:99px;background:#1e6b45;color:#fff;cursor:pointer}
+  .big{display:inline-block;background:#b3272d}
+  .center{text-align:center}
+  .big-emoji{font-size:74px;line-height:1.1}
+  .title-result{font-size:clamp(30px,5vw,46px);font-weight:900;color:#8f1d22;margin:8px 0}
+  .score{font-size:24px;font-weight:750}
+  p.lead{font-size:21px;line-height:1.5}
+  footer{text-align:center;color:#7a6a55;padding:0 16px 30px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header>
+  <h1 id="home" title="Tillbaka till start">🎄 Julmusikquizet 🎶</h1>
+  <div class="sub">15 frågor om julens låtar – för hela klassen eller dig själv!</div>
+</header>
+<main>
+  <section class="card" id="start">
+    <div class="center">
+      <div class="big-emoji">🎅🎵</div>
+      <p class="lead">Hur bra koll har du på julmusiken?<br>
+      Det blir svenska klassiker, världsstjärnor – och tre melodier att gissa på örat.<br>
+      Lyssna, tänk, klicka!</p>
+      <button class="big" id="startBtn">▶ Starta quizet</button>
+    </div>
+  </section>
+
+  <section class="card" id="quiz" style="display:none">
+    <div class="meta"><span id="progress"></span><span id="points"></span></div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="q" id="question"></div>
+    <button class="play" id="playBtn" style="display:none">🔔 Spela melodin</button>
+    <div class="opts" id="options"></div>
+    <div class="fact" id="fact"></div>
+    <button class="next" id="nextBtn">Nästa fråga →</button>
+  </section>
+
+  <section class="card center" id="end" style="display:none">
+    <div class="big-emoji" id="endEmoji">🌟</div>
+    <div class="title-result" id="endTitle"></div>
+    <div class="score" id="endScore"></div>
+    <p class="lead" id="endText"></p>
+    <button class="big" id="againBtn">↻ Spela igen</button>
+  </section>
+</main>
+<footer>Tips till läraren: kör i helklass på tavlan och låt eleverna ropa eller visa med fingrarna A, B eller C innan du klickar!</footer>
+
+<script>
+"use strict";
+// Melodier (traditionella): [midi, längd i slag]
+const MELODIES = {
+  bjallerklang: [[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]],
+  blinka:       [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]],
+  stilla:       [[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3]]
+};
+const QUESTIONS = [
+ {q:"🎧 Lyssna på melodin! Vilken julsång är det?", melody:"bjallerklang",
+  options:["Bjällerklang","Hej tomtegubbar","Nu är det jul igen"], answer:0,
+  fact:"”Bjällerklang” heter ”Jingle Bells” på engelska och skrevs av James Pierpont redan 1857. Roligt nog nämner texten inte julen alls – den handlar om en slädfärd i snön!"},
+ {q:"Vem skrev både text och melodi till ”Nu tändas tusen juleljus”?",
+  options:["Astrid Lindgren","Emmy Köhler","Alice Tegnér"], answer:1,
+  fact:"Emmy Köhler skrev sången 1898. Hon var lärare och tonsättare och skrev många barnvisor – men den här blev hennes allra mest kända."},
+ {q:"Melodin till ”Sankta Lucia” kommer ursprungligen från …",
+  options:["Sverige","Tyskland","Italien"], answer:2,
+  fact:"Melodin är en italiensk båtsång från Neapel, publicerad 1849. Originalet handlar om en båtfärd vid hamnen – de svenska luciatexten kom långt senare! Lucia firas den 13 december."},
+ {q:"Vilken grupp sjunger ”Last Christmas”?",
+  options:["Wham!","ABBA","Coldplay"], answer:0,
+  fact:"Wham! gav ut ”Last Christmas” 1984. George Michael skrev, producerade och sjöng den – och varje december klättrar den upp på listorna igen."},
+ {q:"”Tänd ett ljus” med Triad sjungs på ett speciellt sätt. Hur?",
+  options:["Med stor orkester","A cappella – bara röster och fingerknäpp","Med elgitarrer och trummor"], answer:1,
+  fact:"Triad (Niklas Strömstedt, Lasse Lindbom och Janne Bark) spelade in den 1987 helt utan instrument – bara sång och fingerknäpp. I slutet hörs julhälsningar på flera språk."},
+ {q:"🎧 Lyssna! Vilken sång handlar om en liten stjärna?",
+  melody:"blinka",
+  options:["Sankta Lucia","Blinka lilla stjärna","Stilla natt"], answer:1,
+  fact:"”Blinka lilla stjärna” sjungs i många länder. Samma melodi används också till engelska ”Twinkle, Twinkle, Little Star” – och till alfabetssången på engelska!"},
+ {q:"Mariah Careys ”All I Want for Christmas Is You” kom ut år …",
+  options:["1984","1994","2014"], answer:1,
+  fact:"Låten kom 1994, men det tog 25 år innan den nådde förstaplatsen på amerikanska Billboard-listan – det skedde först i december 2019!"},
+ {q:"Vilken svensk hiphopgrupp gjorde jullåten ”Juligen”?",
+  options:["Just D","The Latin Kings","Looptroop Rockers"], answer:0,
+  fact:"Just D släppte ”Juligen” 1991. Den har blivit en svensk julklassiker som dyker upp på spellistorna varje december."},
+ {q:"Vilken är världens mest sålda singel genom tiderna?",
+  options:["Last Christmas – Wham!","White Christmas – Bing Crosby","Feliz Navidad – José Feliciano"], answer:1,
+  fact:"Bing Crosbys ”White Christmas” från 1942 har sålt över 50 miljoner exemplar som singel – mer än någon annan singel i historien, enligt Guinness rekordbok."},
+ {q:"Varför spelade supergruppen Band Aid in ”Do They Know It's Christmas?” 1984?",
+  options:["För att vinna Eurovision","För att samla pengar mot svälten i Etiopien","För en julfilm"], answer:1,
+  fact:"Bob Geldof och Midge Ure samlade Storbritanniens största popstjärnor – bland andra Bono, Sting och George Michael – och spelade in låten på en enda dag. Den samlade in miljoner till hjälp."},
+ {q:"Vad betyder ”Feliz Navidad”?",
+  options:["God jul på spanska","Gott nytt år på portugisiska","Snöboll på italienska"], answer:0,
+  fact:"José Feliciano från Puerto Rico skrev låten 1970 när han hade hemlängtan i studion. Den har bara 19 ord – på spanska och engelska – och alla kan sjunga med!"},
+ {q:"Hur gammal var Brenda Lee när hon sjöng in ”Rockin' Around the Christmas Tree” 1958?",
+  options:["23 år","33 år","13 år"], answer:2,
+  fact:"Brenda Lee var bara 13 år! Låten blev etta i USA först 65 år senare, 2023 – då var hon 78. Snacka om långsam hit!"},
+ {q:"I ”Staffan var en stalledräng” vattnar Staffan sina fem fålar. Vad är en fåle?",
+  options:["En häst","En ren","En get"], answer:0,
+  fact:"Fåle är ett gammalt ord för häst. Staffansvisan sjungs i luciatåget i dag, men från början hörde den hemma på annandag jul, den 26 december – Staffans dag."},
+ {q:"Sedan vilket år sänder SVT ”Kalle Anka och hans vänner önskar God Jul” på julafton?",
+  options:["1960","1980","2000"], answer:0,
+  fact:"Traditionen började 1960! Länge började programmet klockan 15.00, men sedan 2021 börjar julvärden 15.00 och Kalle Anka 15.05."},
+ {q:"🎧 Sista melodin! Vilken stilla julsång är det?",
+  melody:"stilla",
+  options:["Jul, jul, strålande jul","Stilla natt","Gläns över sjö och strand"], answer:1,
+  fact:"”Stilla natt” (Stille Nacht) sjöngs första gången på julafton 1818 i en liten kyrka i Österrike – med gitarr, eftersom orgeln troligen var trasig. I dag sjungs den över hela världen."}
+];
+
+let idx = 0, score = 0, answered = false, audioCtx = null, playing = false;
+const $ = id => document.getElementById(id);
+
+function show(id){
+  ["start","quiz","end"].forEach(s => $(s).style.display = s===id ? "block" : "none");
+}
+function startQuiz(){ idx = 0; score = 0; show("quiz"); render(); }
+function render(){
+  answered = false;
+  const item = QUESTIONS[idx];
+  $("progress").textContent = "Fråga " + (idx+1) + " av " + QUESTIONS.length;
+  $("points").textContent = "⭐ Poäng: " + score;
+  $("barFill").style.width = (idx / QUESTIONS.length * 100) + "%";
+  $("question").textContent = item.q;
+  $("playBtn").style.display = item.melody ? "inline-block" : "none";
+  $("playBtn").textContent = "🔔 Spela melodin";
+  $("fact").style.display = "none";
+  $("nextBtn").style.display = "none";
+  const box = $("options"); box.innerHTML = "";
+  item.options.forEach((opt,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = '<span class="letter">' + "ABC"[i] + "</span>" + opt;
+    b.onclick = () => answer(i,b);
+    box.appendChild(b);
+  });
+}
+function answer(i,btn){
+  if(answered) return; answered = true;
+  const item = QUESTIONS[idx], right = i === item.answer;
+  if(right) score++;
+  [...$("options").children].forEach((b,j)=>{
+    b.disabled = true;
+    if(j === item.answer) b.classList.add("right");
+    else if(j === i) b.classList.add("wrong");
+  });
+  $("points").textContent = "⭐ Poäng: " + score;
+  $("barFill").style.width = ((idx+1) / QUESTIONS.length * 100) + "%";
+  const f = $("fact");
+  f.innerHTML = '<div class="verdict">' + (right ? "🎉 Rätt!" : "❄️ Inte riktigt – rätt svar är " + "ABC"[item.answer] + ".") +
+    '</div>💡 <strong>Visste du att …</strong> ' + item.fact;
+  f.style.display = "block";
+  $("nextBtn").textContent = idx === QUESTIONS.length-1 ? "Se resultatet 🏆" : "Nästa fråga →";
+  $("nextBtn").style.display = "inline-block";
+}
+function next(){
+  if(idx < QUESTIONS.length-1){ idx++; render(); }
+  else finish();
+}
+function finish(){
+  show("end");
+  const n = QUESTIONS.length;
+  let emoji,title,text;
+  if(score >= 13){ emoji="🌟"; title="Julstjärna!"; text="Wow – du kan julmusiken utan och innan. Tomten är imponerad! 🎅"; }
+  else if(score >= 10){ emoji="🎄"; title="Julproffs!"; text="Riktigt starkt! Bara några bjällror kvar till full pott."; }
+  else if(score >= 7){ emoji="🧑‍🎄"; title="Tomtenisse!"; text="Bra jobbat, nisse! Du är på god väg mot nordpolen."; }
+  else if(score >= 4){ emoji="⛄"; title="Snögubbe på väg!"; text="En bra början! Lyssna på lite julmusik och försök igen."; }
+  else { emoji="💚"; title="Lite Grinch …"; text="Julmusiken har inte riktigt nått ditt hjärta än. Spela igen – det brukar hjälpa!"; }
+  $("endEmoji").textContent = emoji;
+  $("endTitle").textContent = title;
+  $("endScore").textContent = "Du fick " + score + " av " + n + " rätt";
+  $("endText").textContent = text;
+}
+function playMelody(name){
+  if(playing) return;
+  const notes = MELODIES[name]; if(!notes) return;
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  playing = true;
+  $("playBtn").textContent = "🎵 Spelar …";
+  const beat = 0.42; let t = audioCtx.currentTime + 0.05;
+  notes.forEach(([midi,len])=>{
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = 440 * Math.pow(2,(midi-69)/12);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(0.32,t+0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+len*beat-0.04);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+len*beat);
+    t += len*beat;
+  });
+  const total = (t - audioCtx.currentTime) * 1000;
+  setTimeout(()=>{ playing=false; $("playBtn").textContent="🔔 Spela melodin igen"; }, total);
+}
+$("startBtn").onclick = startQuiz;
+$("againBtn").onclick = startQuiz;
+$("nextBtn").onclick = next;
+$("playBtn").onclick = () => playMelody(QUESTIONS[idx].melody);
+$("home").onclick = () => show("start");
+document.addEventListener("keydown", e=>{
+  if($("quiz").style.display === "none") return;
+  const k = e.key.toLowerCase();
+  if(!answered && ["a","b","c"].includes(k)){
+    const i = "abc".indexOf(k);
+    answer(i, $("options").children[i]);
+  } else if(answered && (e.key === "Enter" || e.key === " ")){
+    e.preventDefault(); next();
+  }
+});
+// Subtilt snöfall
+(function(){
+  const box = $("snow");
+  for(let i=0;i<45;i++){
+    const s = document.createElement("span");
+    s.textContent = "❄";
+    s.style.left = Math.random()*100 + "vw";
+    s.style.fontSize = (10 + Math.random()*14) + "px";
+    s.style.opacity = 0.35 + Math.random()*0.5;
+    s.style.animationDuration = (7 + Math.random()*9) + "s";
+    s.style.animationDelay = (-Math.random()*12) + "s";
+    box.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
