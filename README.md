@@ -3,6 +3,8 @@
 Roligt julquiz om musik för årskurs 4–9 – fungerar i helklass på tavlan (läraren klickar, eleverna svarar A/B/C) och på Chromebook.
 
 - 15 frågor med tre svarsalternativ, direkt återkoppling och en "Visste du att…"-fakta efter varje fråga
+- Små tematiska ikoner i runda märken vid varje svarsalternativ (t.ex. bjällra, luciakrona, häst/ren/get, TV/Kalle Anka) – inbyggda i sidan, inga externa bildfiler
+- Riktiga artistfoton (Wikimedia Commons, fria licenser) där alternativen är artister/låtskrivare: Astrid Lindgren, Emmy Köhler och Alice Tegnér; Wham! (George Michael), ABBA och Coldplay; Wham!, Bing Crosby och José Feliciano. Alla alternativ i samma fråga får samma behandling, så fotot avslöjar inte rätt svar.
 - 3 melodifrågor med uppspelning i webbläsaren (WebAudio, inga ljudfiler): Bjällerklang, Blinka lilla stjärna, Stilla natt
 - Poäng, framstegsrad och lekfull slut-titel (Julstjärna, Julproffs, Tomtenisse, Snögubbe, Grinch)
 - Tangentbord: A/B/C för att svara, Enter/mellanslag för nästa fråga. Titelklick = tillbaka till start.
@@ -27,3 +29,14 @@ Bjällerklang/Jingle Bells (1857), Nu tändas tusen juleljus (Emmy Köhler 1898)
 - Rockin' Around the Christmas Tree, Brenda Lee 13 år 1958: https://en.wikipedia.org/wiki/Rockin%27_Around_the_Christmas_Tree
 - Staffan stalledräng, fem fålar, annandag jul: https://sv.wikipedia.org/wiki/Staffan_stalledr%C3%A4ng
 - Advent = ankomst, fyra söndagar: https://sv.wikipedia.org/wiki/Advent
+
+## Fotokrediter (Wikimedia Commons)
+
+- Astrid Lindgren: Tore Burnäs, 1953, CC BY / public domain i Sverige – https://commons.wikimedia.org/wiki/File:Astrid_Lindgren_SPA.jpg
+- Emmy Köhler: okänd fotograf, ca 1885, public domain (gammal bild) – https://commons.wikimedia.org/wiki/File:Emmy_Köhler.jpg
+- Alice Tegnér: via Wikimedia Commons, public domain – https://commons.wikimedia.org/wiki/File:SMV_Alice_Tegner_artikel_680px.jpg
+- George Michael (Wham!): Yves Lorson, CC BY 2.0 – https://commons.wikimedia.org/wiki/File:George_Michael_at_Antwerp_(BRAVO).jpg
+- ABBA: AVRO / Beeld en Geluid, CC BY-SA 3.0 nl – https://commons.wikimedia.org/wiki/File:ABBA_-_TopPop_1974_5.png
+- Coldplay: Wonker Wonker, CC BY – https://commons.wikimedia.org/wiki/File:Coldplay-live-performance-08.jpg
+- Bing Crosby: Allan Warren, fri licens via Wikimedia Commons – https://commons.wikimedia.org/wiki/File:Bing_Crosby_Allan_Warren.jpg
+- José Feliciano: Rob Mieremet / Anefo, CC0 – https://commons.wikimedia.org/wiki/File:Grand_Gala_du_Disque_in_RAI_Amsterdam._Repetities._Feliciano,_Bestanddeelnr_923-2992.jpg

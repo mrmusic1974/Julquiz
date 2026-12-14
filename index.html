@@ -20,9 +20,16 @@
   .bar div{height:100%;background:linear-gradient(90deg,#1e6b45,#c9a227,#b3272d);width:0;transition:width .4s}
   .q{font-size:clamp(22px,3.6vw,32px);font-weight:800;line-height:1.25;margin:6px 0 20px}
   .opts{display:grid;gap:12px}
-  .opt{text-align:left;font-size:clamp(18px,2.6vw,23px);font-weight:650;padding:16px 18px;border-radius:14px;border:3px solid #e3d5c3;background:#fffaf2;cursor:pointer}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;font-size:clamp(18px,2.6vw,23px);font-weight:650;padding:14px 18px;border-radius:14px;border:3px solid #e3d5c3;background:#fffaf2;cursor:pointer}
+  .opt-icon{flex:0 0 56px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:31px;line-height:1;border:2px solid rgba(143,29,34,.14);box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+  .opt-icon.tint-0{background:#fde8e8}
+  .opt-icon.tint-1{background:#e2f4e8}
+  .opt-icon.tint-2{background:#fff3d6}
+  .opt-photo{flex:0 0 64px;width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 20%;border:3px solid #e3d5c3;background:#fde8e8}
+  .opt-text{flex:1}
+  @media (max-width:560px){.opt{gap:10px;padding:12px}.opt-icon{flex-basis:46px;width:46px;height:46px;font-size:26px}.opt-photo{flex-basis:52px;width:52px;height:52px}}
   .opt:hover{border-color:#c9a227;background:#fff3d6}
-  .opt .letter{display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:#1e6b45;color:#fff;margin-right:12px;font-weight:800}
+  .opt .letter{flex:0 0 34px;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:#1e6b45;color:#fff;font-weight:800}
   .opt.right{border-color:#1e6b45;background:#e2f4e8}
   .opt.wrong{border-color:#b3272d;background:#fde3e3}
   .opt:disabled{cursor:default;opacity:.92}
@@ -75,7 +82,7 @@
     <button class="big" id="againBtn">↻ Spela igen</button>
   </section>
 </main>
-<footer>Tips till läraren: kör i helklass på tavlan och låt eleverna ropa eller visa med fingrarna A, B eller C innan du klickar!</footer>
+<footer>Tips till läraren: kör i helklass på tavlan och låt eleverna ropa eller visa med fingrarna A, B eller C innan du klickar!<br>Artistfoton: Wikimedia Commons (fria licenser, se README i repot för fotografer).</footer>
 
 <script>
 "use strict";
@@ -87,51 +94,51 @@ const MELODIES = {
 };
 const QUESTIONS = [
  {q:"🎧 Lyssna på melodin! Vilken julsång är det?", melody:"bjallerklang",
-  options:["Bjällerklang","Hej tomtegubbar","Nu är det jul igen"], answer:0,
+  options:["Bjällerklang","Hej tomtegubbar","Nu är det jul igen"], icons:["🔔","🎅","🎄"], answer:0,
   fact:"”Bjällerklang” heter ”Jingle Bells” på engelska och skrevs av James Pierpont redan 1857. Roligt nog nämner texten inte julen alls – den handlar om en slädfärd i snön!"},
  {q:"Vem skrev både text och melodi till ”Nu tändas tusen juleljus”?",
-  options:["Astrid Lindgren","Emmy Köhler","Alice Tegnér"], answer:1,
+  options:["Astrid Lindgren","Emmy Köhler","Alice Tegnér"], icons:["📖","🕯️","🎹"], answer:1, photos:["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Astrid_Lindgren_SPA.jpg/250px-Astrid_Lindgren_SPA.jpg","https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Emmy_K%C3%B6hler.jpg/250px-Emmy_K%C3%B6hler.jpg","https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/SMV_Alice_Tegner_artikel_680px.jpg/250px-SMV_Alice_Tegner_artikel_680px.jpg"],
   fact:"Emmy Köhler skrev sången 1898. Hon var lärare och tonsättare och skrev många barnvisor – men den här blev hennes allra mest kända."},
  {q:"Melodin till ”Sankta Lucia” kommer ursprungligen från …",
-  options:["Sverige","Tyskland","Italien"], answer:2,
+  options:["Sverige","Tyskland","Italien"], icons:["❄️","🥨","⛵"], answer:2,
   fact:"Melodin är en italiensk båtsång från Neapel, publicerad 1849. Originalet handlar om en båtfärd vid hamnen – de svenska luciatexten kom långt senare! Lucia firas den 13 december."},
  {q:"Vilken grupp sjunger ”Last Christmas”?",
-  options:["Wham!","ABBA","Coldplay"], answer:0,
+  options:["Wham!","ABBA","Coldplay"], icons:["🎤","🪩","🎸"], answer:0, photos:["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/George_Michael_at_Antwerp_%28BRAVO%29.jpg/250px-George_Michael_at_Antwerp_%28BRAVO%29.jpg","https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/ABBA_-_TopPop_1974_5.png/250px-ABBA_-_TopPop_1974_5.png","https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Coldplay-live-performance-08.jpg/250px-Coldplay-live-performance-08.jpg"],
   fact:"Wham! gav ut ”Last Christmas” 1984. George Michael skrev, producerade och sjöng den – och varje december klättrar den upp på listorna igen."},
  {q:"”Tänd ett ljus” med Triad sjungs på ett speciellt sätt. Hur?",
-  options:["Med stor orkester","A cappella – bara röster och fingerknäpp","Med elgitarrer och trummor"], answer:1,
+  options:["Med stor orkester","A cappella – bara röster och fingerknäpp","Med elgitarrer och trummor"], icons:["🎻","👏","🎸"], answer:1,
   fact:"Triad (Niklas Strömstedt, Lasse Lindbom och Janne Bark) spelade in den 1987 helt utan instrument – bara sång och fingerknäpp. I slutet hörs julhälsningar på flera språk."},
  {q:"🎧 Lyssna! Vilken sång handlar om en liten stjärna?",
   melody:"blinka",
-  options:["Sankta Lucia","Blinka lilla stjärna","Stilla natt"], answer:1,
+  options:["Sankta Lucia","Blinka lilla stjärna","Stilla natt"], icons:["👑","⭐","🌙"], answer:1,
   fact:"”Blinka lilla stjärna” sjungs i många länder. Samma melodi används också till engelska ”Twinkle, Twinkle, Little Star” – och till alfabetssången på engelska!"},
  {q:"Mariah Careys ”All I Want for Christmas Is You” kom ut år …",
-  options:["1984","1994","2014"], answer:1,
+  options:["1984","1994","2014"], icons:["📼","💿","📱"], answer:1,
   fact:"Låten kom 1994, men det tog 25 år innan den nådde förstaplatsen på amerikanska Billboard-listan – det skedde först i december 2019!"},
  {q:"Vilken svensk hiphopgrupp gjorde jullåten ”Juligen”?",
-  options:["Just D","The Latin Kings","Looptroop Rockers"], answer:0,
+  options:["Just D","The Latin Kings","Looptroop Rockers"], icons:["🎤","👑","🔁"], answer:0,
   fact:"Just D släppte ”Juligen” 1991. Den har blivit en svensk julklassiker som dyker upp på spellistorna varje december."},
  {q:"Vilken är världens mest sålda singel genom tiderna?",
-  options:["Last Christmas – Wham!","White Christmas – Bing Crosby","Feliz Navidad – José Feliciano"], answer:1,
+  options:["Last Christmas – Wham!","White Christmas – Bing Crosby","Feliz Navidad – José Feliciano"], icons:["💝","❄️","🌞"], answer:1, photos:["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/George_Michael_at_Antwerp_%28BRAVO%29.jpg/250px-George_Michael_at_Antwerp_%28BRAVO%29.jpg","https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Bing_Crosby_Allan_Warren.jpg/250px-Bing_Crosby_Allan_Warren.jpg","https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Grand_Gala_du_Disque_in_RAI_Amsterdam._Repetities._Feliciano%2C_Bestanddeelnr_923-2992.jpg/250px-Grand_Gala_du_Disque_in_RAI_Amsterdam._Repetities._Feliciano%2C_Bestanddeelnr_923-2992.jpg"],
   fact:"Bing Crosbys ”White Christmas” från 1942 har sålt över 50 miljoner exemplar som singel – mer än någon annan singel i historien, enligt Guinness rekordbok."},
  {q:"Varför spelade supergruppen Band Aid in ”Do They Know It's Christmas?” 1984?",
-  options:["För att vinna Eurovision","För att samla pengar mot svälten i Etiopien","För en julfilm"], answer:1,
+  options:["För att vinna Eurovision","För att samla pengar mot svälten i Etiopien","För en julfilm"], icons:["🏆","❤️","🎬"], answer:1,
   fact:"Bob Geldof och Midge Ure samlade Storbritanniens största popstjärnor – bland andra Bono, Sting och George Michael – och spelade in låten på en enda dag. Den samlade in miljoner till hjälp."},
  {q:"Vad betyder ”Feliz Navidad”?",
-  options:["God jul på spanska","Gott nytt år på portugisiska","Snöboll på italienska"], answer:0,
+  options:["God jul på spanska","Gott nytt år på portugisiska","Snöboll på italienska"], icons:["💬","🎉","⛄"], answer:0,
   fact:"José Feliciano från Puerto Rico skrev låten 1970 när han hade hemlängtan i studion. Den har bara 19 ord – på spanska och engelska – och alla kan sjunga med!"},
  {q:"Hur gammal var Brenda Lee när hon sjöng in ”Rockin' Around the Christmas Tree” 1958?",
-  options:["23 år","33 år","13 år"], answer:2,
+  options:["23 år","33 år","13 år"], icons:["🎂","🧁","🍰"], answer:2,
   fact:"Brenda Lee var bara 13 år! Låten blev etta i USA först 65 år senare, 2023 – då var hon 78. Snacka om långsam hit!"},
  {q:"I ”Staffan var en stalledräng” vattnar Staffan sina fem fålar. Vad är en fåle?",
-  options:["En häst","En ren","En get"], answer:0,
+  options:["En häst","En ren","En get"], icons:["🐴","🦌","🐐"], answer:0,
   fact:"Fåle är ett gammalt ord för häst. Staffansvisan sjungs i luciatåget i dag, men från början hörde den hemma på annandag jul, den 26 december – Staffans dag."},
  {q:"Sedan vilket år sänder SVT ”Kalle Anka och hans vänner önskar God Jul” på julafton?",
-  options:["1960","1980","2000"], answer:0,
+  options:["1960","1980","2000"], icons:["📺","🦆","🗓️"], answer:0,
   fact:"Traditionen började 1960! Länge började programmet klockan 15.00, men sedan 2021 börjar julvärden 15.00 och Kalle Anka 15.05."},
  {q:"🎧 Sista melodin! Vilken stilla julsång är det?",
   melody:"stilla",
-  options:["Jul, jul, strålande jul","Stilla natt","Gläns över sjö och strand"], answer:1,
+  options:["Jul, jul, strålande jul","Stilla natt","Gläns över sjö och strand"], icons:["🌟","🌙","🌊"], answer:1,
   fact:"”Stilla natt” (Stille Nacht) sjöngs första gången på julafton 1818 i en liten kyrka i Österrike – med gitarr, eftersom orgeln troligen var trasig. I dag sjungs den över hela världen."}
 ];
 
@@ -157,7 +164,10 @@ function render(){
   item.options.forEach((opt,i)=>{
     const b = document.createElement("button");
     b.className = "opt";
-    b.innerHTML = '<span class="letter">' + "ABC"[i] + "</span>" + opt;
+    const badge = (item.photos && item.photos[i])
+      ? '<img class="opt-photo" src="' + item.photos[i] + '" alt="" loading="lazy">'
+      : '<span class="opt-icon tint-' + i + '" aria-hidden="true">' + (item.icons && item.icons[i] ? item.icons[i] : "🎄") + "</span>";
+    b.innerHTML = '<span class="letter">' + "ABC"[i] + "</span>" + badge + '<span class="opt-text">' + opt + "</span>";
     b.onclick = () => answer(i,b);
     box.appendChild(b);
   });
